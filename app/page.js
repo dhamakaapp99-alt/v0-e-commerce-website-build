@@ -11,6 +11,7 @@ import StoreCarousel from "@/components/store-carousel"
 
 export default async function Home() {
   let data = { success: false, products: [] }
+  
 
   try {
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"
