@@ -1,82 +1,44 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.52 0.16 187.71);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  --ink: #131514;
+  --linen: #ece6dc;
+  --brand: #1b5e57;
+  --signal: #c4161f;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.52 0.16 187.71);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --background: #ffffff;
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: #f4f2ee;
+  --secondary-foreground: var(--ink);
+  --muted: #f4f2ee;
+  --muted-foreground: #5f6462;
+  --accent: #f4f2ee;
+  --accent-foreground: var(--ink);
+  --destructive: var(--signal);
+  --destructive-foreground: #ffffff;
+  --border: #dddad3;
+  --input: #dddad3;
+  --ring: var(--brand);
+  --radius: 0.25rem;
+
+  --ease-cloth: cubic-bezier(0.22, 1, 0.36, 1);
+  --header-h: 4rem;
 }
 
 @theme inline {
-  --font-sans: "Geist", "Geist Fallback";
-  --font-mono: "Geist Mono", "Geist Mono Fallback";
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-sign), Impact, sans-serif;
+  --color-ink: var(--ink);
+  --color-linen: var(--linen);
+  --color-brand: var(--brand);
+  --color-signal: var(--signal);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -96,76 +58,258 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --ease-cloth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: #ffffff;
+  }
+  ::selection {
+    background: var(--brand);
+    color: #ffffff;
   }
 }
 
-@supports (padding: max(0px)) {
-  body {
-    padding-left: max(0px, env(safe-area-inset-left));
-    padding-right: max(0px, env(safe-area-inset-right));
-    padding-bottom: max(0px, env(safe-area-inset-bottom));
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1440px] px-4 md:px-8;
   }
 
-  .safe-area-inset-bottom {
-    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  /* Headings use the same heavy condensed capitals as the shop signboards. */
+  .sign {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: 0.005em;
+  }
+
+  .btn-ink,
+  .btn-line,
+  .btn-white {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 px-6 text-[15px] font-semibold;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s,
+      transform 0.15s;
+  }
+  [class*="btn-"]:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  [class*="btn-"]:disabled {
+    @apply cursor-not-allowed opacity-45;
+  }
+  .btn-ink {
+    @apply bg-ink text-white hover:bg-brand disabled:hover:bg-ink;
+  }
+  .btn-line {
+    @apply border border-ink bg-transparent text-ink hover:bg-ink hover:text-white;
+  }
+  .btn-white {
+    @apply bg-white text-ink hover:bg-ink hover:text-white;
+  }
+
+  .field {
+    @apply block h-12 w-full border border-[#b9b5ac] bg-white px-3.5 text-base text-ink placeholder:text-[#777b78];
+  }
+  .field:focus {
+    outline: 2px solid var(--brand);
+    outline-offset: -1px;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--signal);
+  }
+
+  .link {
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+
+  .rail {
+    @apply flex snap-x snap-mandatory overflow-x-auto;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
   }
 }
 
-body.modal-open {
-  overflow: hidden;
+/* ---------- Motion ---------- */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.12);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.35);
+  }
+}
+@keyframes slide-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes slide-right-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes slide-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes slide-left-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes slide-down {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes slide-down-out {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-/* Added custom scrollbar styling for better visual consistency */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Smooth transitions and animations */
 @layer utilities {
-  .transition-all {
-    @apply transition-all duration-300 ease-in-out;
+  .page-in {
+    animation: fade-in 0.4s ease both;
+  }
+
+  .line-mask {
+    display: block;
+    overflow: hidden;
+    padding-top: 0.06em;
+  }
+  .line-mask > span {
+    display: block;
+    animation: rise 0.9s var(--ease-cloth) both;
+    animation-delay: var(--delay, 0s);
+  }
+  .drift {
+    animation: drift 7s var(--ease-cloth) both;
+  }
+  .marquee {
+    animation: marquee 32s linear infinite;
+  }
+  .marquee-box:hover .marquee {
+    animation-play-state: paused;
+  }
+  .pop {
+    animation: pop 0.35s var(--ease-cloth);
+  }
+
+  /* Hidden only when scripts run, so content is never lost. */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.7s var(--ease-cloth),
+      transform 0.7s var(--ease-cloth);
+    transition-delay: var(--delay, 0s);
+  }
+  .js .reveal.shown {
+    opacity: 1;
+    transform: none;
+  }
+
+  .overlay[data-state="open"] {
+    animation: fade-in 0.25s ease both;
+  }
+  .overlay[data-state="closed"] {
+    animation: fade-out 0.25s ease both;
+  }
+  .panel-right[data-state="open"] {
+    animation: slide-right 0.45s var(--ease-cloth) both;
+  }
+  .panel-right[data-state="closed"] {
+    animation: slide-right-out 0.25s ease-in both;
+  }
+  .panel-left[data-state="open"] {
+    animation: slide-left 0.45s var(--ease-cloth) both;
+  }
+  .panel-left[data-state="closed"] {
+    animation: slide-left-out 0.25s ease-in both;
+  }
+  .panel-top[data-state="open"] {
+    animation: slide-down 0.45s var(--ease-cloth) both;
+  }
+  .panel-top[data-state="closed"] {
+    animation: slide-down-out 0.25s ease-in both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .marquee,
+  .drift {
+    animation: none !important;
+  }
+  .js .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

@@ -1,74 +1,38 @@
-import { getDatabase } from "@/lib/mongodb"
 import { ObjectId } from "mongodb"
+import { getDatabase } from "@/lib/mongodb"
+import { adminRoute, fail, ok } from "@/lib/api"
+import { listProducts } from "@/lib/products"
+import { readProduct } from "@/lib/product-input"
 
-export async function GET(request) {
-  try {
-    const db = await getDatabase()
-    const { searchParams } = new URL(request.url)
-    const page = Number.parseInt(searchParams.get("page") || "1")
-    const limit = 20
+export const GET = adminRoute(async (request) => {
+  const params = new URL(request.url).searchParams
+  return ok(await listProducts({ page: params.get("page"), q: params.get("q"), limit: 20 }))
+})
 
-    const products = await db
-      .collection("products")
-      .find({})
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .toArray()
+export const POST = adminRoute(async (request) => {
+  const { product, error } = readProduct(await request.json())
+  if (error) return fail(error)
+  const now = new Date()
+  const { insertedId } = await (await getDatabase())
+    .collection("products")
+    .insertOne({ ...product, createdAt: now, updatedAt: now })
+  return ok({ productId: String(insertedId) })
+})
 
-    const total = await db.collection("products").countDocuments()
+export const PUT = adminRoute(async (request) => {
+  const body = await request.json()
+  if (!ObjectId.isValid(body.id)) return fail("Product not found.", 404)
+  const { product, error } = readProduct(body)
+  if (error) return fail(error)
+  const result = await (await getDatabase())
+    .collection("products")
+    .updateOne({ _id: new ObjectId(body.id) }, { $set: { ...product, updatedAt: new Date() } })
+  return result.matchedCount ? ok() : fail("Product not found.", 404)
+})
 
-    return Response.json({
-      success: true,
-      products,
-      total,
-      pages: Math.ceil(total / limit),
-      currentPage: page,
-    })
-  } catch (error) {
-    console.error("Error fetching products:", error)
-    return Response.json({ success: false, error: error.message }, { status: 500 })
-  }
-}
-
-export async function PUT(request) {
-  try {
-    const db = await getDatabase()
-    const { id, ...updateData } = await request.json()
-
-    const result = await db.collection("products").updateOne(
-      { _id: new ObjectId(id) },
-      {
-        $set: {
-          ...updateData,
-          updatedAt: new Date(),
-        },
-      },
-    )
-
-    return Response.json({ success: true })
-  } catch (error) {
-    console.error("Error updating product:", error)
-    return Response.json({ success: false, error: error.message }, { status: 500 })
-  }
-}
-
-export async function DELETE(request) {
-  try {
-    const db = await getDatabase()
-    const { searchParams } = new URL(request.url)
-    const id = searchParams.get("id")
-
-    const result = await db.collection("products").deleteOne({
-      _id: new ObjectId(id),
-    })
-
-    if (result.deletedCount === 0) {
-      return Response.json({ success: false, error: "Product not found" }, { status: 404 })
-    }
-
-    return Response.json({ success: true })
-  } catch (error) {
-    console.error("Error deleting product:", error)
-    return Response.json({ success: false, error: error.message }, { status: 500 })
-  }
-}
+export const DELETE = adminRoute(async (request) => {
+  const id = new URL(request.url).searchParams.get("id")
+  if (!id || !ObjectId.isValid(id)) return fail("Product not found.", 404)
+  const result = await (await getDatabase()).collection("products").deleteOne({ _id: new ObjectId(id) })
+  return result.deletedCount ? ok() : fail("Product not found.", 404)
+})

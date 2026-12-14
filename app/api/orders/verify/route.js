@@ -1,46 +1,49 @@
-export const runtime = "nodejs"
-
-import { getDatabase } from "@/lib/mongodb"
 import { ObjectId } from "mongodb"
+import { getDatabase } from "@/lib/mongodb"
+import { fail, ok, route } from "@/lib/api"
+import { getUser } from "@/lib/auth"
+import { verifyRazorpaySignature } from "@/lib/razorpay"
 
-export async function POST(request) {
-  try {
-    const db = await getDatabase()
-    const { razorpayOrderId, razorpayPaymentId, razorpaySignature, orderId } = await request.json()
+export const POST = route(async (request) => {
+  const user = await getUser()
+  if (!user) return fail("Sign in to confirm your order.", 401)
 
-    // Verify signature
-    // Dynamically import Razorpay to prevent build-time initialization errors
-    const { verifyRazorpaySignature } = await import("@/lib/razorpay")
-    const isSignatureValid = verifyRazorpaySignature(razorpayOrderId, razorpayPaymentId, razorpaySignature)
-
-    if (!isSignatureValid) {
-      return Response.json({ success: false, error: "Invalid payment signature" }, { status: 400 })
-    }
-
-    // Update order in database
-    const result = await db.collection("orders").updateOne(
-      { _id: new ObjectId(orderId) },
-      {
-        $set: {
-          paymentStatus: "captured",
-          status: "confirmed",
-          razorpayPaymentId,
-          razorpaySignature,
-          updatedAt: new Date(),
-        },
-      },
-    )
-
-    if (result.modifiedCount === 0) {
-      return Response.json({ success: false, error: "Order not found" }, { status: 404 })
-    }
-
-    return Response.json({
-      success: true,
-      message: "Payment verified and order confirmed",
-    })
-  } catch (error) {
-    console.error("Error verifying payment:", error)
-    return Response.json({ success: false, error: error.message }, { status: 500 })
+  const { razorpayOrderId, razorpayPaymentId, razorpaySignature, orderId } = await request.json()
+  if (typeof orderId !== "string" || !ObjectId.isValid(orderId) || typeof razorpayOrderId !== "string") {
+    return fail("Order not found.", 404)
   }
-}
+  if (!verifyRazorpaySignature(razorpayOrderId, razorpayPaymentId, razorpaySignature)) {
+    return fail("We could not confirm this payment.")
+  }
+
+  const db = await getDatabase()
+  // Matching the payment's own order stops a cheap payment from confirming a different order.
+  const match = { _id: new ObjectId(orderId), razorpayOrderId, userId: user.id }
+  const order = await db.collection("orders").findOneAndUpdate(
+    { ...match, paymentStatus: "pending" },
+    {
+      $set: {
+        paymentStatus: "captured",
+        status: "confirmed",
+        razorpayPaymentId: String(razorpayPaymentId),
+        updatedAt: new Date(),
+      },
+    },
+  )
+
+  if (!order) {
+    const done = await db.collection("orders").findOne({ ...match, paymentStatus: "captured" })
+    return done ? ok({ orderId }) : fail("Order not found.", 404)
+  }
+
+  // Runs once per order, because only the first call finds it still pending.
+  for (const item of order.items) {
+    const result = await db
+      .collection("products")
+      .updateOne({ _id: item.productId, stock: { $gte: item.quantity } }, { $inc: { stock: -item.quantity } })
+    if (!result.modifiedCount) {
+      await db.collection("orders").updateOne({ _id: order._id }, { $addToSet: { stockShort: item.name } })
+    }
+  }
+  return ok({ orderId })
+})

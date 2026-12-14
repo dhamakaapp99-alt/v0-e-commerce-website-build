@@ -9,19 +9,17 @@
 
 ## Environment Setup
 
-Create a `.env.local` file in the root directory:
+Copy `.env.example` to `.env.local` and fill in every value:
 
-```bash
-# Database
-MONGODB_URI=mongodb+srv://[username]:[password]@[cluster].mongodb.net/mayra_collection
+| Setting | What it is |
+| --- | --- |
+| `MONGODB_URI` | MongoDB Atlas connection string. Without it, the site shows sample products on your computer only. |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay keys. Use test keys first. |
+| `SESSION_SECRET` | Any long random text. Required on the live site. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The login for `/admin`. |
+| `NEXT_PUBLIC_SITE_URL` | Your live web address. |
 
-# Razorpay
-RAZORPAY_KEY_ID=rzp_live_[your_key_id]
-RAZORPAY_KEY_SECRET=[your_key_secret]
-
-# Application
-NEXT_PUBLIC_API_URL=http://localhost:3000  # Change for production
-```
+Add the same settings in your hosting dashboard before going live. Run `npm test` to check the pricing and login rules.
 
 ## Local Development
 

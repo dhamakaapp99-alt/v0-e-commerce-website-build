@@ -1,37 +1,33 @@
 import { getDatabase } from "@/lib/mongodb"
+import { adminRoute, ok } from "@/lib/api"
 
-export async function GET(request) {
-  try {
-    const db = await getDatabase()
-    const { searchParams } = new URL(request.url)
-    const status = searchParams.get("status")
-    const page = Number.parseInt(searchParams.get("page") || "1")
-    const limit = 20
+const LIMIT = 20
 
-    const query = {}
-    if (status && status !== "all") {
-      query.paymentStatus = status
-    }
+export const GET = adminRoute(async (request) => {
+  const params = new URL(request.url).searchParams
+  const page = Math.max(1, Number.parseInt(params.get("page")) || 1)
+  const status = params.get("status")
+  const query = ["captured", "pending"].includes(status) ? { paymentStatus: status } : {}
 
-    const orders = await db
-      .collection("orders")
-      .find(query)
-      .sort({ createdAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .toArray()
+  const db = await getDatabase()
+  const collection = db.collection("orders")
+  const [orders, total, [sales], productCount] = await Promise.all([
+    collection.find(query).sort({ createdAt: -1 }).skip((page - 1) * LIMIT).limit(LIMIT).toArray(),
+    collection.countDocuments(query),
+    collection
+      .aggregate([
+        { $match: { paymentStatus: "captured", status: { $ne: "cancelled" } } },
+        { $group: { _id: null, count: { $sum: 1 }, value: { $sum: "$totalAmount" } } },
+      ])
+      .toArray(),
+    db.collection("products").countDocuments(),
+  ])
 
-    const total = await db.collection("orders").countDocuments(query)
-
-    return Response.json({
-      success: true,
-      orders,
-      total,
-      pages: Math.ceil(total / limit),
-      currentPage: page,
-    })
-  } catch (error) {
-    console.error("Error fetching orders:", error)
-    return Response.json({ success: false, error: error.message }, { status: 500 })
-  }
-}
+  return ok({
+    orders,
+    total,
+    pages: Math.ceil(total / LIMIT),
+    page,
+    stats: { orders: sales?.count || 0, sales: sales?.value || 0, products: productCount },
+  })
+})

@@ -1,56 +1,44 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
-import { Home, ShoppingBag, ShoppingCart, User } from "lucide-react"
-import { useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
+import { Heart, Home, LayoutGrid, User } from "lucide-react"
+import { useShop } from "@/components/client-providers"
 
+// Phone navigation. Product and checkout pages use that space for their own button.
 export default function BottomNav() {
   const pathname = usePathname()
-  const router = useRouter()
-  const [user, setUser] = useState(null)
+  const { user } = useShop()
+  if (/^\/(admin|product|checkout)/.test(pathname)) return null
 
-  useEffect(() => {
-    const userData = localStorage.getItem("user")
-    const isLoggedIn = localStorage.getItem("isLoggedIn")
-    if (isLoggedIn && userData) {
-      setUser(JSON.parse(userData))
-    }
-  }, [])
-
-  // Don't show bottom nav on admin routes
-  if (pathname.startsWith("/admin")) {
-    return null
-  }
-
-  const navItems = [
+  const items = [
     { href: "/", label: "Home", icon: Home },
-    { href: "/shop", label: "Shop", icon: ShoppingBag },
-    { href: "/cart", label: "Cart", icon: ShoppingCart },
-    { href: user ? "/profile" : "/login", label: user ? "Account" : "Sign In", icon: User },
+    { href: "/shop", label: "Shop", icon: LayoutGrid },
+    { href: "/wishlist", label: "Wishlist", icon: Heart },
+    { href: user ? "/profile" : "/login", label: user ? "Account" : "Sign in", icon: User },
   ]
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-background border-t border-border md:hidden z-50 safe-area-inset-bottom">
-      <div className="flex items-center justify-around">
-        {navItems.map((item) => {
-          const Icon = item.icon
-          const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
-
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Quick links">
+      <ul className="grid grid-cols-4">
+        {items.map(({ href, label, icon: Icon }) => {
+          const active = pathname === href
           return (
-            <Link key={item.href} href={item.href} className="flex-1">
-              <div
-                className={`flex flex-col items-center justify-center py-3 px-2 ${
-                  isActive ? "text-[#00786f] border-t-2 border-[#00786f]" : "text-muted-foreground"
+            <li key={label}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`flex h-15 flex-col items-center justify-center gap-1 text-xs font-medium ${
+                  active ? "text-brand" : "text-muted-foreground"
                 }`}
               >
-                <Icon size={24} />
-                <span className="text-xs mt-1 font-medium">{item.label}</span>
-              </div>
-            </Link>
+                <Icon size={21} strokeWidth={active ? 2.4 : 1.8} />
+                {label}
+              </Link>
+            </li>
           )
         })}
-      </div>
+      </ul>
     </nav>
   )
 }

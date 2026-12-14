@@ -1,109 +1,35 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import Image from "next/image";
-
-const slides = [
-  {
-    title: "Tijara, Alwar",
-    description: "Mayra Collection Branch",
-    image: "/new-mayra-tijara.png",
-  },
-  {
-    title: "Nuh",
-    description: "Mayra Collection Branch",
-    image: "/mayra-nuh.jpeg",
-  },
-  {
-    title: "Punhana",
-    description: "Mayra Collection Branch",
-    image: "/mayra-punhana.jpeg",
-  },
-];
+import Image from "@/components/img"
+import { MapPin } from "lucide-react"
+import { STORES, mapsUrl } from "@/lib/store"
+import Reveal from "@/components/reveal"
 
 export default function StoreCarousel() {
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % slides.length);
-    }, 5000);
-
-    return () => clearInterval(timer);
-  }, []);
-
   return (
-    <section className="w-full">
-      {/* Heading */}
-      <div className="text-center mb-8">
-        <h2 className="text-3xl md:text-5xl font-bold text-[#0A1833]">
-          Visit Our Stores
-        </h2>
-        <p className="text-gray-600 mt-3 text-sm md:text-lg">
-          Experience our collection in person at our branches
-        </p>
-      </div>
-
-      {/* Carousel */}
-      <div className="relative overflow-hidden rounded-3xl shadow-2xl">
-        <div
-          className="flex transition-transform duration-700 ease-in-out"
-          style={{
-            transform: `translateX(-${activeIndex * 100}%)`,
-          }}
-        >
-          {slides.map((slide, index) => (
-            <div
-              key={index}
-              className="relative min-w-full h-[450px] sm:h-[550px] md:h-[650px] lg:h-[750px]"
-            >
-              {/* Image */}
+    <div className="grid gap-x-5 gap-y-10 md:grid-cols-3">
+      {STORES.map((store, i) => (
+        <Reveal key={store.name} delay={i * 0.1} className={i === 1 ? "md:mt-16" : ""}>
+          <a href={mapsUrl(store.maps)} target="_blank" rel="noopener noreferrer" className="group block">
+            <span className="relative block aspect-[4/5] overflow-hidden bg-ink">
               <Image
-                src={slide.image}
-                alt={slide.title}
+                src={store.image}
+                alt={`Mayra Collection store front in ${store.name}`}
                 fill
-                priority={index === 0}
-                sizes="100vw"
-                className="object-cover object-center"
+                sizes="(min-width: 768px) 33vw, 100vw"
+                className="object-cover transition-transform duration-1000 ease-cloth group-hover:scale-105"
               />
-
-              {/* Dark Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/10" />
-
-              {/* Content */}
-              <div className="absolute bottom-8 md:bottom-12 left-6 md:left-12 z-10 text-white">
-                <p className="uppercase tracking-[5px] text-xs md:text-sm text-white/80 mb-3">
-                  Visit Our Store
-                </p>
-
-                <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold">
-                  {slide.title}
-                </h2>
-
-                <p className="mt-3 text-sm md:text-lg text-white/90">
-                  {slide.description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Dots */}
-      <div className="flex justify-center gap-3 mt-6">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setActiveIndex(index)}
-            aria-label={`Go to slide ${index + 1}`}
-            className={`rounded-full transition-all duration-300 ${
-              activeIndex === index
-                ? "w-8 h-3 bg-[#00786f]"
-                : "w-3 h-3 bg-gray-300"
-            }`}
-          />
-        ))}
-      </div>
-    </section>
-  );
+            </span>
+            <span className="mt-4 flex items-start justify-between gap-4">
+              <span>
+                <span className="sign block text-4xl">{store.name}</span>
+                <span className="mt-1 block text-muted-foreground">{store.area}</span>
+              </span>
+              <span className="link flex min-h-11 items-center gap-1.5 whitespace-nowrap font-semibold">
+                <MapPin size={17} /> Directions
+              </span>
+            </span>
+          </a>
+        </Reveal>
+      ))}
+    </div>
+  )
 }

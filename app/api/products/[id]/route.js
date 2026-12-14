@@ -1,27 +1,12 @@
-import { getDatabase } from "@/lib/mongodb"
-import { ObjectId } from "mongodb"
+import { getProduct } from "@/lib/products"
+import { fail, ok } from "@/lib/api"
 
 export async function GET(request, { params }) {
   try {
-    const resolvedParams = await params
-    const db = await getDatabase()
-
-    // Validate ObjectId format
-    if (!ObjectId.isValid(resolvedParams.id)) {
-      return Response.json({ success: false, error: "Invalid product ID" }, { status: 400 })
-    }
-
-    const product = await db.collection("products").findOne({
-      _id: new ObjectId(resolvedParams.id),
-    })
-
-    if (!product) {
-      return Response.json({ success: false, error: "Product not found" }, { status: 404 })
-    }
-
-    return Response.json({ success: true, product })
+    const product = await getProduct((await params).id)
+    return product ? ok({ product }) : fail("Product not found.", 404)
   } catch (error) {
-    console.error("[v0] Error fetching product:", error)
-    return Response.json({ success: false, error: error.message }, { status: 500 })
+    console.error("GET /api/products/[id]", error)
+    return fail("This product could not be loaded. Please try again.", 500)
   }
 }

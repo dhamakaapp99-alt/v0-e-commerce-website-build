@@ -1,57 +1,16 @@
-import { getDatabase } from "@/lib/mongodb"
+import { getProductsByIds, listProducts } from "@/lib/products"
+import { fail, ok } from "@/lib/api"
 
 export async function GET(request) {
   try {
-    const db = await getDatabase()
-    const { searchParams } = new URL(request.url)
-    const category = searchParams.get("category")
-    const page = Number.parseInt(searchParams.get("page") || "1")
-    const limit = 12
-
-    const query = {}
-    if (category && category !== "all") {
-      query.category = category
+    const params = new URL(request.url).searchParams
+    if (params.has("ids")) {
+      return ok({ products: await getProductsByIds(params.get("ids").split(",").slice(0, 100)) })
     }
-
-    const products = await db
-      .collection("products")
-      .find(query)
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .toArray()
-
-    const total = await db.collection("products").countDocuments(query)
-
-    return Response.json({
-      success: true,
-      products,
-      total,
-      pages: Math.ceil(total / limit),
-      currentPage: page,
-    })
+    const limit = Math.min(Math.max(Number.parseInt(params.get("limit")) || 12, 1), 48)
+    return ok(await listProducts({ ...Object.fromEntries(params), limit }))
   } catch (error) {
-    console.error("Error fetching products:", error)
-    return Response.json({ success: false, error: error.message }, { status: 500 })
-  }
-}
-
-export async function POST(request) {
-  try {
-    const db = await getDatabase()
-    const data = await request.json()
-
-    const result = await db.collection("products").insertOne({
-      ...data,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    })
-
-    return Response.json({
-      success: true,
-      productId: result.insertedId,
-    })
-  } catch (error) {
-    console.error("Error creating product:", error)
-    return Response.json({ success: false, error: error.message }, { status: 500 })
+    console.error("GET /api/products", error)
+    return fail("Products could not be loaded. Please try again.", 500)
   }
 }

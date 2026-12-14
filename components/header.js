@@ -1,193 +1,163 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
-import { ShoppingCart, Menu, Search, X, User, LogOut, MessageCircle } from "lucide-react"
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { useRouter } from "next/navigation"
-import Logo from "@/components/logo"
-import MayraLogo  from "@/public/mayra-new.png"
-import Image from "next/image"
+import { usePathname } from "next/navigation"
+import * as Dialog from "@radix-ui/react-dialog"
+import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react"
+import { useCart } from "@/hooks/use-cart"
+import { useWishlist } from "@/hooks/use-wishlist"
+import { CATEGORIES, STORES } from "@/lib/store"
+import { useShop } from "@/components/client-providers"
+
+const NAV = [
+  { href: "/shop", label: "New in" },
+  { href: "/shop?category=shirts", label: "Shirts" },
+  { href: "/shop?category=t-shirts", label: "T-Shirts" },
+  { href: "/shop?category=jeans", label: "Jeans" },
+  { href: "/shop?category=jackets", label: "Jackets" },
+  { href: "/shop?category=suits", label: "Suits" },
+  { href: "/shop?sale=1", label: "Sale", sale: true },
+]
+
+function MobileMenu() {
+  const [open, setOpen] = useState(false)
+  const { user } = useShop()
+  const close = () => setOpen(false)
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger className="-ml-2 grid size-11 place-items-center lg:hidden" aria-label="Open menu">
+        <Menu size={24} />
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="overlay fixed inset-0 z-[60] bg-black/50" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="panel-left fixed inset-y-0 left-0 z-[60] flex w-[88%] max-w-sm flex-col overflow-y-auto bg-white p-5 outline-none"
+        >
+          <Dialog.Title className="sr-only">Menu</Dialog.Title>
+          <Dialog.Close className="-ml-2 grid size-11 place-items-center" aria-label="Close menu">
+            <X size={24} />
+          </Dialog.Close>
+          <nav className="mt-4 flex flex-col" aria-label="Shop">
+            {[{ href: "/shop", name: "New in" }, ...CATEGORIES.map((c) => ({ href: `/shop?category=${c.slug}`, name: c.name }))].map(
+              (item, i) => (
+                <Link key={item.href} href={item.href} onClick={close} className="line-mask sign py-1 text-[2.1rem] hover:text-brand">
+                  <span style={{ "--delay": `${0.1 + i * 0.035}s` }}>{item.name}</span>
+                </Link>
+              ),
+            )}
+            <Link href="/shop?sale=1" onClick={close} className="line-mask sign py-1 text-[2.1rem] text-signal">
+              <span style={{ "--delay": "0.42s" }}>Sale</span>
+            </Link>
+          </nav>
+          <div className="mt-auto flex flex-col pt-8 font-medium">
+            {[
+              [user ? "/profile" : "/login", user ? "My account" : "Sign in"],
+              ["/wishlist", "Wishlist"],
+              ["/contact", `Stores in ${STORES.map((s) => s.name).join(", ")}`],
+            ].map(([href, label]) => (
+              <Link key={href} href={href} onClick={close} className="flex min-h-11 items-center border-t">
+                {label}
+              </Link>
+            ))}
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+function Count({ value }) {
+  if (!value) return null
+  return (
+    <span
+      key={value}
+      className="pop absolute right-0 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-signal px-1 text-[11px] font-bold text-white"
+    >
+      {value}
+    </span>
+  )
+}
 
 export default function Header() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [user, setUser] = useState(null)
-  const [cartCount, setCartCount] = useState(0)
-  const router = useRouter()
+  const pathname = usePathname()
+  const { user, setPanel } = useShop()
+  const { count } = useCart()
+  const { ids } = useWishlist()
+  const [atTop, setAtTop] = useState(true)
+  const [hidden, setHidden] = useState(false)
+  const overHero = pathname === "/" && atTop
 
   useEffect(() => {
-    const userData = localStorage.getItem("user")
-    const isLoggedIn = localStorage.getItem("isLoggedIn")
-    if (isLoggedIn && userData) {
-      setUser(JSON.parse(userData))
-    }
-
-    const updateCartCount = () => {
-      const cart = localStorage.getItem("mayra_cart")
-      if (cart) {
-        const items = JSON.parse(cart)
-        setCartCount(items.length)
-      } else {
-        setCartCount(0)
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setAtTop(y < 40)
+      // Ignore tiny movements so the bar does not flicker.
+      if (Math.abs(y - last) > 8) {
+        setHidden(y > last && y > 240)
+        last = y
       }
     }
-
-    updateCartCount()
-
-    const handleCartChange = (event) => {
-      updateCartCount()
-    }
-
-    window.addEventListener("storage", updateCartCount)
-    window.addEventListener("cartUpdated", updateCartCount)
-    window.addEventListener("cartChanged", handleCartChange)
-
-    return () => {
-      window.removeEventListener("storage", updateCartCount)
-      window.removeEventListener("cartUpdated", updateCartCount)
-      window.removeEventListener("cartChanged", handleCartChange)
-    }
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  const handleLogout = () => {
-    localStorage.removeItem("user")
-    localStorage.removeItem("isLoggedIn")
-    setUser(null)
-    setMobileMenuOpen(false)
-    router.push("/")
-  }
+  const icon = "relative grid size-11 place-items-center"
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 flex-shrink-0">
-            <Image src={MayraLogo} alt="Mayra Collection" width={200} height={200} className="rounded-full object-cover" />
-          </Link>
-
-          {/* Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <Link href="/shop" className="text-gray-700 hover:text-gray-900 font-medium transition">
-              Shop
-            </Link>
-            <Link href="/" className="text-gray-700 hover:text-gray-900 font-medium transition">
-              About
-            </Link>
-            <Link href="/" className="text-gray-700 hover:text-gray-900 font-medium transition">
-              Contact
-            </Link>
+    <header
+      className={`${pathname === "/" ? "fixed" : "sticky"} inset-x-0 top-0 z-50 transition-[transform,background-color,color] duration-400 ease-cloth focus-within:translate-y-0 ${
+        hidden ? "-translate-y-full" : ""
+      } ${overHero ? "on-dark bg-transparent text-white" : "border-b bg-white text-ink"}`}
+    >
+      <div className="wrap grid h-16 grid-cols-[1fr_auto_1fr] items-center">
+        <div className="flex items-center">
+          <MobileMenu />
+          <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`group relative flex min-h-11 items-center text-[15px] font-semibold ${
+                  item.sale && !overHero ? "text-signal" : ""
+                }`}
+              >
+                {item.label}
+                <span className="absolute inset-x-0 bottom-2 h-0.5 origin-left scale-x-0 bg-current transition-transform duration-400 ease-cloth group-hover:scale-x-100" />
+              </Link>
+            ))}
           </nav>
-
-          {/* Right Actions */}
-          <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-gray-100 rounded-lg transition hidden sm:flex">
-              <Search className="w-5 h-5" />
-            </button>
-            <Link href="/cart" className="p-2 hover:bg-gray-100 rounded-lg transition relative group">
-              <ShoppingCart className="w-5 h-5" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold animate-pulse">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-
-            <a
-              href="https://wa.me/919636509015"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 hover:bg-green-100 rounded-lg transition hidden sm:flex text-green-600"
-              title="Contact on WhatsApp"
-            >
-              <MessageCircle className="w-5 h-5" />
-            </a>
-
-            {user ? (
-              <div className="hidden sm:flex items-center gap-3">
-                <Link href="/profile">
-                  <Button variant="ghost" size="sm" className="flex items-center gap-2 text-[#00786f] hover:bg-[#00786f]/10">
-                    <User size={18} />
-                    <span className="text-sm font-medium">{user.name?.split(" ")[0]}</span>
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <div className="hidden sm:flex gap-2">
-                <Link href="/login">
-                  <Button variant="ghost" size="sm" className="text-gray-700 hover:bg-gray-100">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link href="/signup">
-                  <Button size="sm" className="bg-[#00786f] hover:bg-[#006059] text-white">
-                    Sign Up
-                  </Button>
-                </Link>
-              </div>
-            )}
-
-            {/* Mobile Menu Toggle */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 hover:bg-gray-100 rounded-lg transition"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
         </div>
 
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <nav className="md:hidden pb-4 space-y-2">
-            <Link href="/shop" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded">
-              Shop
-            </Link>
-            <Link href="/" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded">
-              About
-            </Link>
-            <Link href="/" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded">
-              Contact
-            </Link>
+        <Link href="/" aria-label="Mayra Collection home" className="block">
+          <img
+            src={overHero ? "/logo-mark-white.png" : "/logo-mark.png"}
+            alt="Mayra Collection"
+            width={250}
+            height={163}
+            className="h-12 w-auto"
+          />
+        </Link>
 
-            <a
-              href="https://wa.me/919636509015"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block px-4 py-2 text-green-600 hover:bg-green-50 rounded font-medium"
-            >
-              <MessageCircle size={18} className="inline mr-2" />
-              WhatsApp Us
-            </a>
-
-            {user ? (
-              <>
-                <Link href="/profile" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded font-medium">
-                  <User size={18} className="inline mr-2" />
-                  My Profile
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="block w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 rounded font-medium"
-                >
-                  <LogOut size={18} className="inline mr-2" />
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <>
-                <Link href="/login">
-                  <Button variant="outline" className="w-full mt-2 text-[#00786f] border-[#00786f] bg-transparent">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link href="/signup">
-                  <Button className="w-full mt-2 bg-[#00786f] hover:bg-[#006059] text-white">Sign Up</Button>
-                </Link>
-              </>
-            )}
-          </nav>
-        )}
+        <div className="-mr-2 flex items-center justify-end">
+          <button type="button" className={icon} onClick={() => setPanel("search")} aria-label="Search">
+            <Search size={21} />
+          </button>
+          <Link href={user ? "/profile" : "/login"} className={`${icon} max-md:hidden`} aria-label={user ? "My account" : "Sign in"}>
+            <User size={21} />
+          </Link>
+          <Link href="/wishlist" className={`${icon} max-md:hidden`} aria-label={`Wishlist, ${ids.length} items`}>
+            <Heart size={21} />
+            <Count value={ids.length} />
+          </Link>
+          <button type="button" className={icon} onClick={() => setPanel("cart")} aria-label={`Open bag, ${count} items`}>
+            <ShoppingBag size={21} />
+            <Count value={count} />
+          </button>
+        </div>
       </div>
     </header>
   )

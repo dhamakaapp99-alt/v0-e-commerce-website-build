@@ -1,113 +1,61 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
+import { createSavedList } from "@/lib/saved-list"
+import { MAX_QUANTITY } from "@/lib/store"
 
-const CART_KEY = "mayra_cart"
+const store = createSavedList("mayra_cart")
+const same = (a, b) => a.id === b.id && a.size === b.size && a.color === b.color
+const limit = (quantity, max = MAX_QUANTITY) => Math.min(quantity, max, MAX_QUANTITY)
+
+function addToCart(item) {
+  const cart = store.get()
+  const existing = cart.find((i) => same(i, item))
+  store.set(
+    existing
+      ? cart.map((i) =>
+          i === existing ? { ...i, ...item, quantity: limit(i.quantity + item.quantity, item.stock) } : i,
+        )
+      : [...cart, item],
+  )
+}
+
+const removeFromCart = (item) => store.set(store.get().filter((i) => !same(i, item)))
+
+const updateQuantity = (item, quantity) =>
+  quantity < 1
+    ? removeFromCart(item)
+    : store.set(store.get().map((i) => (same(i, item) ? { ...i, quantity: limit(quantity, i.stock) } : i)))
+
+const clearCart = () => store.set([])
+
+const updatePrices = (prices) => store.set(store.get().map((i) => ({ ...i, price: prices[i.id] ?? i.price })))
+
+const actions = { addToCart, removeFromCart, updateQuantity, clearCart, updatePrices }
+
+export const toCartItem = (product, { size, color, quantity = 1 }) => ({
+  id: product._id,
+  name: product.name,
+  price: product.price,
+  image: product.images[0] || "",
+  stock: product.stock,
+  size: size || "",
+  color: color || "",
+  quantity,
+})
 
 export function useCart() {
-  const [cart, setCart] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    const loadCart = () => {
-      const savedCart = localStorage.getItem(CART_KEY)
-      if (savedCart) {
-        try {
-          setCart(JSON.parse(savedCart))
-        } catch (error) {
-          console.error("Error loading cart:", error)
-        }
-      }
-      setIsLoading(false)
-    }
-
-    loadCart()
-
-    const handleStorageChange = (e) => {
-      if (e.key === CART_KEY) {
-        loadCart()
-      }
-    }
-
-    const handleCartEvent = (e) => {
-      if (e.detail) {
-        setCart(e.detail)
-      }
-    }
-
-    window.addEventListener("storage", handleStorageChange)
-    window.addEventListener("cartChanged", handleCartEvent)
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange)
-      window.removeEventListener("cartChanged", handleCartEvent)
-    }
-  }, [])
-
-  const updateCart = useCallback((newCart) => {
-    setCart(newCart)
-    localStorage.setItem(CART_KEY, JSON.stringify(newCart))
-    // Dispatch event to update all components listening to cart changes
-    window.dispatchEvent(new CustomEvent("cartChanged", { detail: newCart }))
-  }, [])
-
-  const addToCart = useCallback(
-    (item) => {
-      const existingItem = cart.find((i) => i.id === item.id && i.size === item.size && i.color === item.color)
-
-      let updatedCart
-      if (existingItem) {
-        updatedCart = cart.map((i) =>
-          i.id === item.id && i.size === item.size && i.color === item.color
-            ? { ...i, quantity: i.quantity + item.quantity }
-            : i,
-        )
-      } else {
-        updatedCart = [...cart, item]
-      }
-
-      updateCart(updatedCart)
-    },
-    [cart, updateCart],
+  const cart = useSyncExternalStore(store.subscribe, store.get, store.getServer)
+  const ready = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
   )
-
-  const removeFromCart = useCallback(
-    (itemId, size, color) => {
-      const updatedCart = cart.filter((i) => !(i.id === itemId && i.size === size && i.color === color))
-      updateCart(updatedCart)
-    },
-    [cart, updateCart],
-  )
-
-  const updateQuantity = useCallback(
-    (itemId, size, color, quantity) => {
-      if (quantity <= 0) {
-        removeFromCart(itemId, size, color)
-      } else {
-        const updatedCart = cart.map((i) =>
-          i.id === itemId && i.size === size && i.color === color ? { ...i, quantity } : i,
-        )
-        updateCart(updatedCart)
-      }
-    },
-    [cart, updateCart, removeFromCart],
-  )
-
-  const clearCart = useCallback(() => {
-    updateCart([])
-  }, [updateCart])
-
-  const getTotal = useCallback(() => {
-    return cart.reduce((total, item) => total + item.price * item.quantity, 0)
-  }, [cart])
-
   return {
     cart,
-    isLoading,
-    addToCart,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-    getTotal,
+    ready,
+    count: cart.reduce((sum, i) => sum + i.quantity, 0),
+    subtotal: cart.reduce((sum, i) => sum + i.price * i.quantity, 0),
+    ...actions,
   }
 }

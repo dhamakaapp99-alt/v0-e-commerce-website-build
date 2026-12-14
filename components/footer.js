@@ -1,138 +1,60 @@
-"use client"
-
 import Link from "next/link"
-import { Mail, Phone, MessageCircle, Facebook, Instagram, Twitter } from "lucide-react"
+import { CATEGORIES, EMAIL, INSTAGRAM, PHONE, PHONE_LABEL, WHATSAPP } from "@/lib/store"
+
+const HELP = [
+  ["/shipping", "Delivery"],
+  ["/returns", "Returns"],
+  ["/contact", "Contact and stores"],
+  ["/about", "About us"],
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms"],
+]
+
+const item = "inline-flex min-h-11 items-center hover:underline underline-offset-4 md:min-h-9"
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-50 text-gray-600 pt-12 pb-20 md:pb-8 border-t border-gray-200">
-      <div className="max-w-6xl mx-auto px-4">
-        {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          {/* Brand Info */}
-          <div>
-            <h3 className="text-gray-900 font-bold text-lg mb-4">Mayra Collection</h3>
-            <p className="text-sm text-gray-500 mb-4">Trendy & Elegant Fashion for everyone</p>
-            <div className="flex gap-3">
-              <a href="#" className="hover:text-[#00786f] transition">
-                <Facebook size={18} />
-              </a>
-              <a href="#" className="hover:text-[#00786f] transition">
-                <Instagram size={18} />
-              </a>
-              <a href="#" className="hover:text-[#00786f] transition">
-                <Twitter size={18} />
-              </a>
-            </div>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-gray-900 font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/shop" className="hover:text-[#00786f] transition">
-                  Shop
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-[#00786f] transition">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-[#00786f] transition">
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="hover:text-white transition">
-                  FAQ
-                </Link>
-              </li>
+    <footer className="on-dark bg-brand pb-24 text-white md:pb-8">
+      <div className="wrap pt-14 md:pt-20">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-4">
+          <nav aria-label="Categories" className="md:col-span-2">
+            <h2 className="font-bold">Shop</h2>
+            <ul className="mt-2 md:columns-2">
+              {CATEGORIES.map((c) => (
+                <li key={c.slug}>
+                  <Link href={`/shop?category=${c.slug}`} className={item}>
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label="Help">
+            <h2 className="font-bold">Help</h2>
+            <ul className="mt-2">
+              {HELP.map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className={item}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="col-span-2 md:col-span-1">
+            <h2 className="font-bold">Talk to us</h2>
+            <ul className="mt-2">
+              <li><a href={`tel:${PHONE}`} className={item}>{PHONE_LABEL}</a></li>
+              <li><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={item}>WhatsApp</a></li>
+              <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className={item}>Instagram</a></li>
+              <li><a href={`mailto:${EMAIL}`} className={`${item} break-all`}>{EMAIL}</a></li>
             </ul>
           </div>
-
-          {/* Policies */}
-          <div>
-            <h4 className="text-gray-900 font-semibold mb-4">Policies</h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/privacy" className="hover:text-[#00786f] transition">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="hover:text-[#00786f] transition">
-                  Terms & Conditions
-                </Link>
-              </li>
-              <li>
-                <Link href="/returns" className="hover:text-[#00786f] transition">
-                  Returns Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/shipping" className="hover:text-[#00786f] transition">
-                  Shipping Info
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div>
-            <h4 className="text-gray-900 font-semibold mb-4">Contact Us</h4>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-start gap-3">
-                <Phone size={16} className="text-[#00786f] mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="text-gray-500">Phone</p>
-                  <a href="tel:9636509015" className="text-gray-900 hover:text-[#00786f] transition font-medium">
-                    +91 9636509015
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <Mail size={16} className="text-[#00786f] mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="text-gray-500">Email</p>
-                  <a
-                    href="mailto:Mayracollection979@gmail.com"
-                    className="text-gray-900 hover:text-[#00786f] transition font-medium break-all"
-                  >
-                    Mayracollection979@gmail.com
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <MessageCircle size={16} className="text-[#00786f] mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="text-gray-500">WhatsApp</p>
-                  <a
-                    href="https://wa.me/919636509015"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gray-900 hover:text-[#00786f] transition font-medium"
-                  >
-                    +91 9636509015
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-
-        {/* Divider */}
-        <div className="border-t border-gray-200 my-8"></div>
-
-        {/* Bottom Footer */}
-        <div className="flex flex-col md:flex-row items-center justify-between text-sm text-gray-500">
-          <p>&copy; 2025 Mayra Collection. All rights reserved.</p>
-          <p>Made with care for fashion lovers</p>
-        </div>
+        <p className="sign mt-14 text-center text-[clamp(3rem,12.6vw,12rem)] leading-none md:mt-20" aria-hidden="true">
+          Mayra Collection
+        </p>
+        <p className="mt-6 border-t border-white/25 pt-6 text-sm">© {new Date().getFullYear()} Mayra Collection</p>
       </div>
     </footer>
   )
